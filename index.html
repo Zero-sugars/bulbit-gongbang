@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151a19">
+  <meta name="description" content="누른 전구와 바로 연결된 이웃 전구의 상태를 뒤집어 여섯 회로를 밝히는 퍼즐 게임.">
+  <title>불빛 공방</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="workshop.css?v=2">
+  <script src="circuit.js?v=2" defer></script>
+  <script src="instruments.js" defer></script>
+  <script src="workshop.js?v=2" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-tile"><canvas data-icon="brand" aria-hidden="true"></canvas></span>
+        <span>불빛 공방</span>
+      </div>
+      <div class="header-actions">
+        <button class="tool-button" id="sound" type="button" aria-label="효과음" aria-pressed="true">
+          <canvas data-icon="sound" aria-hidden="true"></canvas><span id="sound-text">소리 켜짐</span>
+        </button>
+        <button class="tool-button" id="help" type="button" aria-haspopup="dialog">
+          <canvas data-icon="help" aria-hidden="true"></canvas><span>게임 방법</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap game">
+    <div class="stage-heading">
+      <div>
+        <div class="stage-eyebrow"><span class="index-mark" aria-hidden="true"></span>STAGE <span id="stage-index">01 / 06</span></div>
+        <h1 id="stage-name">작은 고리</h1>
+      </div>
+      <nav class="stage-picker" aria-label="회로 선택" id="stage-picker"></nav>
+    </div>
+
+    <div class="workspace">
+      <section class="board-case" aria-label="전구 배선도">
+        <i class="fastener tl" aria-hidden="true"></i><i class="fastener tr" aria-hidden="true"></i>
+        <i class="fastener bl" aria-hidden="true"></i><i class="fastener br" aria-hidden="true"></i>
+        <div class="board-face">
+          <div class="board-toolbar">
+            <div class="diagram-label"><canvas data-icon="diagram" aria-hidden="true"></canvas>배선도</div>
+            <div class="legend" aria-hidden="true"><span><i class="sample on"></i>켜짐</span><span><i class="sample"></i>꺼짐</span></div>
+          </div>
+          <div class="playfield" id="playfield" role="group" aria-label="전구 스위치">
+            <canvas class="wires" id="wire-layer" aria-hidden="true"></canvas>
+            <div class="lamps" id="lamps"></div>
+          </div>
+          <i class="registration left" aria-hidden="true"></i><i class="registration right" aria-hidden="true"></i>
+        </div>
+      </section>
+
+      <aside class="instrument" aria-labelledby="panel-title">
+        <div class="panel-heading">
+          <h2 id="panel-title"><canvas data-icon="gauge" aria-hidden="true"></canvas>계기판</h2>
+          <span class="vents" aria-hidden="true"></span>
+        </div>
+        <div class="meter">
+          <div class="meter-caption"><span class="meter-led" aria-hidden="true"></span><span id="meter-caption">켜진 전구</span></div>
+          <div class="readout">
+            <canvas id="readout" aria-hidden="true"></canvas>
+            <span class="sr-only" id="readout-text"></span>
+          </div>
+          <div class="segments" id="segments" aria-hidden="true"></div>
+        </div>
+        <dl class="statistics">
+          <div><dt>조작 횟수</dt><dd><span id="moves">0</span><span class="unit">회</span></dd></div>
+          <div><dt>최소 조작</dt><dd><span id="minimum">2</span><span class="unit">회</span></dd></div>
+        </dl>
+        <div class="panel-actions">
+          <button type="button" class="primary" id="main-action">
+            <canvas data-icon="hint" aria-hidden="true"></canvas><span id="main-action-text">힌트 보기</span>
+          </button>
+          <div class="secondary-actions">
+            <button type="button" class="secondary" id="undo" disabled><canvas data-icon="undo" aria-hidden="true"></canvas>되돌리기</button>
+            <button type="button" class="secondary" id="restart"><canvas data-icon="restart" aria-hidden="true"></canvas>다시 시작</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="guide-strip" id="guide-strip">
+      <span class="guide-icon"><canvas data-icon="bulb" aria-hidden="true"></canvas></span>
+      <div class="guide-copy">
+        <h2 id="guide-title">모든 전구를 켜세요.</h2>
+        <p id="guide-detail">누른 전구와 선 하나로 이어진 이웃 전구는 켜짐과 꺼짐이 뒤바뀝니다.</p>
+      </div>
+    </div>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-head"><h2 id="help-title">게임 방법</h2><button type="button" id="close-help" class="close-button" aria-label="닫기"><canvas data-icon="close" aria-hidden="true"></canvas></button></div>
+    <div class="help-rule"><span class="help-icon"><canvas data-icon="bulb" aria-hidden="true"></canvas></span><div><h3>전구를 눌러 보세요.</h3><p>꺼진 전구는 켜지고, 켜진 전구는 꺼집니다.</p></div></div>
+    <div class="help-rule"><span class="help-icon"><canvas data-icon="diagram" aria-hidden="true"></canvas></span><div><h3>이웃 전구도 함께 반전돼요.</h3><p>누른 전구에서 선 하나로 이어진 이웃을 보세요. 켜져 있던 이웃은 꺼지고, 꺼져 있던 이웃은 켜집니다.</p></div></div>
+    <div class="help-rule"><span class="help-icon"><canvas data-icon="check" aria-hidden="true"></canvas></span><div><h3>모든 전구를 밝히세요.</h3><p>모두 켜면 회로가 완성됩니다. 계기판의 최소 조작 횟수에 도전해 보세요.</p></div></div>
+    <div class="shortcuts"><span><kbd>Z</kbd> 되돌리기</span><span><kbd>R</kbd> 다시 시작</span><span><kbd>H</kbd> 힌트</span></div>
+    <button type="button" class="primary resume" id="resume">게임으로 돌아가기</button>
+  </dialog>
+</body>
+</html>
